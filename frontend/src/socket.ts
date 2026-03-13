@@ -1,0 +1,28 @@
+import { io, Socket } from 'socket.io-client';
+import type { BrushType, Point, Stroke } from './types.js';
+
+interface ServerToClientEvents {
+  room_history: (data: { strokes: Stroke[] }) => void;
+  stroke_live: (data: { senderId: string; brushType: BrushType; color: string; points: Point[] }) => void;
+  stroke_committed: (data: { stroke: Stroke }) => void;
+  stroke_removed: (data: { strokeId: string }) => void;
+  canvas_cleared: (data: { roomId: string }) => void;
+  cursor_update: (data: { userId: string; x: number; y: number; color: string }) => void;
+  peer_joined: (data: { userId: string; color: string }) => void;
+  peer_left: (data: { userId: string }) => void;
+  error: (data: { message: string }) => void;
+}
+
+interface ClientToServerEvents {
+  join_room: (data: { roomId: string }) => void;
+  leave_room: (data: { roomId: string }) => void;
+  live_stroke: (data: { roomId: string; brushType: BrushType; color: string; points: Point[] }) => void;
+  commit_stroke: (data: { roomId: string; brushType: BrushType; color: string; points: Point[] }) => void;
+  cursor_move: (data: { roomId: string; x: number; y: number }) => void;
+  undo_stroke: (data: { roomId: string; strokeId: string }) => void;
+  clear_canvas: (data: { roomId: string }) => void;
+}
+
+export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({
+  autoConnect: false,
+});
